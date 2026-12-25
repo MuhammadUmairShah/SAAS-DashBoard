@@ -1,6 +1,7 @@
 import { ApiError } from './apiError.js';
 import { FieldValue } from 'firebase-admin/firestore';
 import { buildSecurityLogTokens } from './securityLogIndex.js';
+import { ensureAlertForSecurityEvent } from './alertGeneration.js';
 
 const severities = new Set(['Critical', 'High', 'Medium', 'Low']);
 const statuses = new Set(['Active', 'Investigating', 'Resolved']);
@@ -61,5 +62,6 @@ export async function ingestSecurityLog(db, body) {
 
   const values = Object.fromEntries(Object.entries(fieldsToWrite).filter(([, value]) => value !== undefined));
   await reference.set(values, { merge: true });
+  await ensureAlertForSecurityEvent(db, { id: reference.id, ...body });
   return { id: reference.id, updated: Boolean(current?.exists) };
 }

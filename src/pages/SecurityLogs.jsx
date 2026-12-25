@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Download, Eye, RefreshCw, Search } from 'lucide-react';
+import { Download, Eye, RefreshCw, SearchX, FilterX, ChevronLeft, ChevronRight, CircleAlert, Copy, Check } from 'lucide-react';
 import { searchSecurityLogs, subscribeRecords } from '../services/dataService';
 import { createSecurityLogsCsv } from '../services/securityLogsCsv';
 import { Modal, Badge, Button, Card, Field, Input, Select, SearchInput, Skeleton, DataTable } from '../components/ui';
@@ -51,13 +51,13 @@ export default function SecurityLogs({ user }) {
   const [error, setError] = useState('');
   const [errorDetails, setErrorDetails] = useState('');
   const [selected, setSelected] = useState(null);
+  const [copied, setCopied] = useState(false);
   const requestId = useRef(0);
   const realtimeReady = useRef(false);
   const [debouncedQuery, setDebouncedQuery] = useState(query);
   const invalid = Boolean(filters.start && filters.end && filters.start > filters.end);
-  const hasActiveFilters = filters.severity !== 'All' || filters.status !== 'All' || filters.event !== 'All' || Boolean(filters.start || filters.end);
-  const hasSearch = Boolean(query.trim());
-  const hasActiveCriteria = hasActiveFilters || hasSearch;
+  const activeCount = ['severity', 'status', 'event'].filter(key => filters[key] !== 'All').length + [filters.start, filters.end].filter(Boolean).length;
+  const hasActiveCriteria = activeCount > 0 || Boolean(query.trim());
 
   useEffect(() => {
     const timeout = window.setTimeout(() => setDebouncedQuery(query), 300);
@@ -96,11 +96,7 @@ export default function SecurityLogs({ user }) {
     setError('');
     setErrorDetails('');
     try {
-      const result = await searchSecurityLogs({
-        ...criteria(),
-        pageSize: 10,
-        cursor,
-      });
+      const result = await searchSecurityLogs({ ...criteria(), pageSize: 10, cursor });
       if (currentRequest !== requestId.current) return;
       const nextCursor = result.nextCursor || null;
       const fresh = {
@@ -180,17 +176,27 @@ export default function SecurityLogs({ user }) {
   };
   const canPaginate = history.length > 1 || page.hasMore;
 
+  const open = row => { setCopied(false); setSelected(row); };
+  const copyId = async () => {
+    try {
+      await navigator.clipboard.writeText(selected.id);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
+
   const columns = [
-    { label: 'Event ID', render: row => <span className="break-all font-mono text-xs">{row.id}</span> },
-    { label: 'Timestamp', render: row => display(row.timestamp || row.createdAt) },
-    { label: 'Source IP', render: row => <span className="font-mono text-xs">{row.sourceIP || '—'}</span> },
+    { label: 'Event ID', render: row => <span className="block max-w-32 truncate font-mono text-xs text-muted" title={row.id}>{row.id}</span> },
+    { label: 'Timestamp', render: row => <span className="whitespace-nowrap text-sm tabular-nums">{display(row.timestamp || row.createdAt)}</span> },
+    { label: 'Source IP', render: row => <span className="rounded-md bg-soft px-2 py-1 font-mono text-xs">{row.sourceIP || '—'}</span> },
     { label: 'Severity', render: row => <Badge text={row.severity} /> },
-    { label: 'Event type', render: row => row.eventType || '—' },
+    { label: 'Event type', render: row => <span className="font-medium">{row.eventType || '—'}</span> },
     { label: 'Status', render: row => <Badge text={row.status} /> },
     {
       label: 'Details',
       render: row => (
-        <Button variant="ghost" icon aria-label={`View event ${row.id}`} onClick={() => setSelected(row)}>
+        <Button variant="ghost" icon aria-label={`View event ${row.id}`} onClick={() => open(row)}>
           <Eye size={16} />
         </Button>
       ),
@@ -204,25 +210,29 @@ export default function SecurityLogs({ user }) {
   ];
 
   return (
-    <>
+    <div className="grid gap-4 sm:gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted">Search and investigate recorded security events.</p>
         <div className="flex w-full gap-2 sm:w-auto">
-          <Button className="flex-1" onClick={exportCsv} disabled={loading || exporting || !rows.length}>
+          <Button className="flex-1 justify-center gap-2" onClick={exportCsv} disabled={loading || exporting || !rows.length}>
             <Download size={16} /> {exporting ? 'Exporting…' : 'Export CSV'}
           </Button>
           <Button icon aria-label="Refresh security logs" onClick={() => load(history.at(-1) || null)} disabled={loading}>
-            <RefreshCw size={16} />
+            <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           </Button>
         </div>
       </div>
 
-      {notice && <p className="text-orange-700 dark:text-orange-400" role="status">{notice}</p>}
+      {notice && (
+        <p className="flex items-start gap-2 rounded-xl bg-orange-500/10 p-3 text-sm text-orange-700 dark:text-orange-400" role="status">
+          <CircleAlert size={18} className="shrink-0" /> {notice}
+        </p>
+      )}
 
       <Card bodyClassName="grid content-start gap-4">
         <SearchInput label="Search security events" value={query} onChange={setQuery} />
 
-        <div className="grid grid-cols-2 items-end gap-3 md:grid-cols-3 xl:grid-cols-5">
+        <div className="grid grid-cols-2 items-end gap-3 rounded-2xl bg-soft p-3 md:grid-cols-3 xl:grid-cols-5">
           {selects.map(([key, label, all, options]) => (
             <Field key={key} label={label}>
               <Select value={filters[key]} onChange={event => updateFilter(key, event.target.value)}>
@@ -239,25 +249,31 @@ export default function SecurityLogs({ user }) {
           </Field>
         </div>
 
-        {hasActiveFilters && <Button className="justify-self-start" onClick={clearFilters}>Clear filters</Button>}
+        {activeCount > 0 && (
+          <Button className="gap-2 justify-self-start" onClick={clearFilters}>
+            <FilterX size={16} /> Clear filters ({activeCount})
+          </Button>
+        )}
 
         {loading ? (
           <Skeleton label="Loading security logs" />
         ) : error ? (
-          <div>
-            <p className="text-orange-700 dark:text-orange-400" role="alert">{error}</p>
+          <div className="rounded-xl bg-orange-500/10 p-4">
+            <p className="flex items-start gap-2 text-orange-700 dark:text-orange-400" role="alert">
+              <CircleAlert size={18} className="mt-0.5 shrink-0" /> {error}
+            </p>
             {import.meta.env.DEV && errorDetails && (
               <details className="mt-2 text-xs text-muted">
-                <summary>Developer error details</summary>
+                <summary className="cursor-pointer">Developer error details</summary>
                 <pre className="mt-2 whitespace-pre-wrap break-words rounded-lg border border-line bg-page p-3">{errorDetails}</pre>
               </details>
             )}
           </div>
         ) : !rows.length ? (
-          <div className="grid min-h-52 place-content-center justify-items-center gap-2 text-center text-muted" role="status">
-            <Search size={24} />
+          <div className="grid min-h-60 place-content-center justify-items-center gap-2 rounded-xl border border-dashed border-line p-6 text-center text-muted" role="status">
+            <span className="grid size-14 place-items-center rounded-2xl bg-emerald-500/10 text-brand"><SearchX size={26} /></span>
             <h2 className="text-base font-semibold text-ink">No security logs found</h2>
-            <p className="max-w-md">
+            <p className="max-w-md text-sm">
               {page.hasMore
                 ? 'No matching events were found in this batch. Continue to search the next batch or adjust your criteria.'
                 : hasActiveCriteria
@@ -271,20 +287,24 @@ export default function SecurityLogs({ user }) {
 
         {!loading && !error && (rows.length > 0 || page.hasMore) && (
           canPaginate ? (
-            <nav className="flex items-center justify-between gap-3 sm:justify-center" aria-label="Security log pagination">
-              <Button disabled={history.length <= 1} onClick={previous}>Previous</Button>
+            <nav className="flex items-center justify-between gap-3 border-t border-line pt-4" aria-label="Security log pagination">
+              <Button className="gap-1" disabled={history.length <= 1} onClick={previous}><ChevronLeft size={16} /> Previous</Button>
               <span className="text-center text-xs text-muted">Page {history.length}, {rows.length} results</span>
-              <Button disabled={!page.hasMore} onClick={next}>Next</Button>
+              <Button className="gap-1" disabled={!page.hasMore} onClick={next}>Next <ChevronRight size={16} /></Button>
             </nav>
           ) : (
-            <p className="text-xs text-muted">{rows.length} security {rows.length === 1 ? 'event' : 'events'}</p>
+            <p className="border-t border-line pt-3 text-xs text-muted">{rows.length} security {rows.length === 1 ? 'event' : 'events'}</p>
           )
         )}
       </Card>
 
       {selected && (
         <Modal title="Event details" onClose={() => setSelected(null)}>
-          <p className="mb-3">{selected.description || selected.eventType || 'No additional details available.'}</p>
+          <div className="mb-3 flex flex-wrap gap-2">
+            <Badge text={selected.severity} />
+            <Badge text={selected.status} />
+          </div>
+          <p className="mb-4 rounded-xl bg-soft p-3">{selected.description || selected.eventType || 'No additional details available.'}</p>
           <dl>
             {[
               ['Event ID', selected.id],
@@ -293,14 +313,17 @@ export default function SecurityLogs({ user }) {
               ['Severity', selected.severity || '—'],
               ['Status', selected.status || '—'],
             ].map(([label, value]) => (
-              <div className="flex justify-between gap-3 border-t border-line py-2" key={label}>
+              <div className="flex justify-between gap-3 border-t border-line py-2.5" key={label}>
                 <dt className="text-muted">{label}</dt>
-                <dd className="min-w-0 break-all text-right">{value}</dd>
+                <dd className="min-w-0 break-all text-right font-medium">{value}</dd>
               </div>
             ))}
           </dl>
+          <Button className="mt-3 w-full justify-center gap-2" onClick={copyId}>
+            {copied ? <><Check size={16} /> Copied</> : <><Copy size={16} /> Copy event ID</>}
+          </Button>
         </Modal>
       )}
-    </>
+    </div>
   );
 }

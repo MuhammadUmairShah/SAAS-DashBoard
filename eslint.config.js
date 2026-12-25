@@ -20,6 +20,7 @@ export default [
         HTMLElement: 'readonly',
         setTimeout: 'readonly',
         fetch: 'readonly',
+        AbortController: 'readonly',
         navigator: 'readonly',
       },
     },

@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* All app colours live here. light-dark() switches them with the theme. */
+@theme static {
+  --font-sans: Lexend, system-ui, sans-serif;
+  --color-page: light-dark(#f1f7f5, #0a1716);
+  --color-card: light-dark(#ffffff, #112523);
+  --color-line: light-dark(#dde8e5, #24403c);
+  --color-ink: light-dark(#0c1f1e, #eaf5f2);
+  --color-muted: light-dark(#586966, #9bb3ae);
+  --color-soft: light-dark(#e6f4ee, #16302c);
+  --color-brand: light-dark(#047857, #34d399);
+  --color-shell: light-dark(#0b3532, #061a18);
+  --color-chart-1: light-dark(#1e3a5f, #94a3b8);
+  --color-chart-2: #10b981;
+  --color-chart-3: #f97316;
+  --color-chart-4: #8b5cf6;
+  --color-chart-5: #3b82f6;
+}

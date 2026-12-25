@@ -1,0 +1,167 @@
+{
+ "indexes": [
+  {"collectionGroup":"security_logs","queryScope":"COLLECTION","fields":[{"fieldPath":"searchTokens","arrayConfig":"CONTAINS"},{"fieldPath":"createdAt","order":"DESCENDING"}]},
+  {
+   "collectionGroup": "security_logs",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "severity",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "createdAt",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "security_logs",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {"fieldPath": "severity", "order": "ASCENDING"},
+    {"fieldPath": "status", "order": "ASCENDING"},
+    {"fieldPath": "createdAt", "order": "DESCENDING"}
+   ]
+  },
+  {
+   "collectionGroup": "security_logs",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {"fieldPath": "severity", "order": "ASCENDING"},
+    {"fieldPath": "eventType", "order": "ASCENDING"},
+    {"fieldPath": "createdAt", "order": "DESCENDING"}
+   ]
+  },
+  {
+   "collectionGroup": "security_logs",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {"fieldPath": "status", "order": "ASCENDING"},
+    {"fieldPath": "eventType", "order": "ASCENDING"},
+    {"fieldPath": "createdAt", "order": "DESCENDING"}
+   ]
+  },
+  {
+   "collectionGroup": "security_logs",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {"fieldPath": "severity", "order": "ASCENDING"},
+    {"fieldPath": "status", "order": "ASCENDING"},
+    {"fieldPath": "eventType", "order": "ASCENDING"},
+    {"fieldPath": "createdAt", "order": "DESCENDING"}
+   ]
+  },
+  {
+   "collectionGroup": "security_logs",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {"fieldPath": "searchTokens", "arrayConfig": "CONTAINS"},
+    {"fieldPath": "severity", "order": "ASCENDING"},
+    {"fieldPath": "createdAt", "order": "DESCENDING"}
+   ]
+  },
+  {
+   "collectionGroup": "security_logs",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {"fieldPath": "searchTokens", "arrayConfig": "CONTAINS"},
+    {"fieldPath": "status", "order": "ASCENDING"},
+    {"fieldPath": "createdAt", "order": "DESCENDING"}
+   ]
+  },
+  {
+   "collectionGroup": "security_logs",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {"fieldPath": "searchTokens", "arrayConfig": "CONTAINS"},
+    {"fieldPath": "eventType", "order": "ASCENDING"},
+    {"fieldPath": "createdAt", "order": "DESCENDING"}
+   ]
+  },
+  {
+   "collectionGroup": "security_logs",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {"fieldPath": "searchTokens", "arrayConfig": "CONTAINS"},
+    {"fieldPath": "severity", "order": "ASCENDING"},
+    {"fieldPath": "status", "order": "ASCENDING"},
+    {"fieldPath": "createdAt", "order": "DESCENDING"}
+   ]
+  },
+  {
+   "collectionGroup": "security_logs",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {"fieldPath": "searchTokens", "arrayConfig": "CONTAINS"},
+    {"fieldPath": "severity", "order": "ASCENDING"},
+    {"fieldPath": "eventType", "order": "ASCENDING"},
+    {"fieldPath": "createdAt", "order": "DESCENDING"}
+   ]
+  },
+  {
+   "collectionGroup": "security_logs",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {"fieldPath": "searchTokens", "arrayConfig": "CONTAINS"},
+    {"fieldPath": "status", "order": "ASCENDING"},
+    {"fieldPath": "eventType", "order": "ASCENDING"},
+    {"fieldPath": "createdAt", "order": "DESCENDING"}
+   ]
+  },
+  {
+   "collectionGroup": "security_logs",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {"fieldPath": "searchTokens", "arrayConfig": "CONTAINS"},
+    {"fieldPath": "severity", "order": "ASCENDING"},
+    {"fieldPath": "status", "order": "ASCENDING"},
+    {"fieldPath": "eventType", "order": "ASCENDING"},
+    {"fieldPath": "createdAt", "order": "DESCENDING"}
+   ]
+  },
+  {
+   "collectionGroup": "alerts",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "createdAt",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "security_logs",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "createdAt",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "security_logs",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "eventType",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "createdAt",
+     "order": "DESCENDING"
+    }
+   ]
+  }
+ ],
+ "fieldOverrides": []
+}

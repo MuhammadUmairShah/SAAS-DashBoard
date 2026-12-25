@@ -180,3 +180,36 @@ The current design has no reliable distributed rate limiter. An in-memory limite
 - Configure an edge/API-gateway rate limit for authentication-adjacent and write endpoints if abuse protection is required.
 - Review whether public Analyst registration is acceptable for the business; disable public registration through the approved product/configuration process if not.
 - The existing limitations remain: no email notifications, saved timezone not applied to displayed timestamps, client-side avatar deletion is absent, bounded/latest-record reads, and large build chunks.
+
+## 13. Vercel `jwks-rsa`/`jose` Compatibility Fix
+
+### Root cause
+
+`firebase-admin@14.7.0` depends on `jwks-rsa@4.1.0`. That package contains a CommonJS `require('jose')`, while its declared dependency range resolves to ESM-only `jose@6.3.1`. Vercel's Node.js 24 execution path rejects that CommonJS-to-ESM load during Firebase Admin initialization.
+
+### Fix
+
+Added a narrowly scoped npm override in `package.json` and regenerated `package-lock.json`:
+
+```json
+"firebase-admin": {
+  "jwks-rsa": {
+    "jose": "4.15.9"
+  }
+}
+```
+
+This preserves Firebase Admin, token verification, authorization, and API behavior without a broad dependency upgrade or ESM/CommonJS migration. `npm ls jwks-rsa jose` reports `jwks-rsa@4.1.0` with `jose@4.15.9 overridden`.
+
+Added a regression test in `tests/config.test.js` that imports `firebase-admin/auth`.
+
+### Verification status
+
+- `npm.cmd install --package-lock-only --ignore-scripts`: **passed**; lockfile regenerated.
+- `npm.cmd ls jwks-rsa jose`: **passed**; resolved to `jwks-rsa@4.1.0` and overridden `jose@4.15.9`.
+- `npm.cmd ci --ignore-scripts`: **blocked by local Windows EPERM** while unlinking an in-use `lightningcss` native module. No production install was changed.
+- `npm.cmd test`: **blocked**, because the interrupted local install left `node_modules` incomplete (`safe-buffer` and `@firebase/app` missing).
+- `npm.cmd run lint`: **blocked**, because the interrupted install removed the local ESLint executable.
+- `npm.cmd run build`: **blocked**, because the interrupted install removed the local Vite executable.
+
+The compatibility fix is not claimed as production-verified. Before GitHub push and Vercel deployment, release from a clean workspace or after the locked native module is released, run `npm ci`, `npm ls jwks-rsa jose`, `npm test`, `npm run lint`, and `npm run build`, then exercise a deployed authenticated API route.

@@ -25,6 +25,13 @@
     "recharts": "3.11.3",
     "vite": "8.4.5"
   },
+  "overrides": {
+    "firebase-admin": {
+      "jwks-rsa": {
+        "jose": "4.15.9"
+      }
+    }
+  },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@tailwindcss/vite": "^4.3.5",

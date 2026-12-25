@@ -238,6 +238,19 @@ test('role changes require an administrator resolved by the server, not a posted
   assert.equal(response.json().error.code, 'permission-denied');
 });
 
+test('administrators cannot change their own role through the role API', async () => {
+  let updated = false;
+  const handler = createUserRoleApi({
+    authorize: async () => ({ uid: 'admin-1', role: 'admin' }),
+    setRole: async () => { updated = true; },
+  });
+  const response = new MockResponse();
+  await handler(request({ body: { uid: 'admin-1', role: 'analyst' } }), response);
+  assert.equal(response.statusCode, 403);
+  assert.equal(updated, false);
+  assert.equal(response.json().error.code, 'permission-denied');
+});
+
 test('search returns a real empty response shape when the queried collection is empty', async () => {
   const { db } = fakeSearchDb([]);
   const result = await searchSecurityLogs(db, parseSearchInput({}));
@@ -329,6 +342,7 @@ test('avatar signature is scoped to the verified user ID', () => {
   const env = { CLOUDINARY_CLOUD_NAME: 'cloud', CLOUDINARY_API_KEY: 'key', CLOUDINARY_API_SECRET: 'secret' };
   const result = createAvatarSignature('verified-uid', env, 1700000000000);
   assert.equal(result.params.public_id, 'sentinelops/avatars/verified-uid');
+  assert.equal(result.params.max_file_size, '5242880');
   const payload = Object.keys(result.params).sort().map(key => `${key}=${result.params[key]}`).join('&');
   assert.equal(result.signature, createHash('sha1').update(payload + env.CLOUDINARY_API_SECRET).digest('hex'));
 });

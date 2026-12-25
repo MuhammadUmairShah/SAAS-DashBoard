@@ -25,7 +25,7 @@ export function createUserRoleApi({ authorize, setRole }) {
     name: 'user-role',
     allowedRoles: ['admin'],
     authorize,
-    execute: async ({ body }) => {
+    execute: async ({ body, user }) => {
       if (!body || typeof body !== 'object' || Array.isArray(body)
         || Object.keys(body).some(key => !['uid', 'role'].includes(key))) {
         throw new ApiError(400, 'invalid-argument', 'Provide only a target user ID and role.');
@@ -35,6 +35,9 @@ export function createUserRoleApi({ authorize, setRole }) {
       }
       if (!['admin', 'analyst'].includes(body.role)) {
         throw new ApiError(400, 'invalid-argument', 'Role must be admin or analyst.');
+      }
+      if (body.uid === user.uid) {
+        throw new ApiError(403, 'permission-denied', 'Administrators cannot change their own role.');
       }
       await setRole(body.uid, body.role);
       return { ok: true };

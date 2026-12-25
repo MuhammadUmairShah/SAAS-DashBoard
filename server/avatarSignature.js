@@ -11,6 +11,7 @@ export function createAvatarSignature(uid, env = process.env, now = Date.now()) 
 
   const params = {
     allowed_formats: 'jpg,png,webp',
+    max_file_size: '5242880',
     invalidate: 'true',
     overwrite: 'true',
     public_id: `sentinelops/avatars/${uid}`,

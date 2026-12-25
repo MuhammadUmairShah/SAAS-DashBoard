@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Eye, RefreshCw, Search } from 'lucide-react';
-import { searchSecurityLogs } from '../services/dataService';
+import { searchSecurityLogs, subscribeRecords } from '../services/dataService';
 import { createSecurityLogsCsv } from '../services/securityLogsCsv';
 import { Modal, Badge, Button, Card, Field, Input, Select, SearchInput, Skeleton, DataTable } from '../components/ui';
 import { db } from '../services/firebase';
@@ -52,6 +52,7 @@ export default function SecurityLogs({ user }) {
   const [errorDetails, setErrorDetails] = useState('');
   const [selected, setSelected] = useState(null);
   const requestId = useRef(0);
+  const realtimeReady = useRef(false);
   const [debouncedQuery, setDebouncedQuery] = useState(query);
   const invalid = Boolean(filters.start && filters.end && filters.start > filters.end);
   const hasActiveFilters = filters.severity !== 'All' || filters.status !== 'All' || filters.event !== 'All' || Boolean(filters.start || filters.end);
@@ -123,6 +124,16 @@ export default function SecurityLogs({ user }) {
     setPage({ rows: [], cursor: null, hasMore: false });
     load();
   }, [load]);
+
+  useEffect(() => {
+    if (!user?.uid) return undefined;
+    realtimeReady.current = false;
+    return subscribeRecords('security_logs', () => {
+      if (!realtimeReady.current) { realtimeReady.current = true; return; }
+      firstPages.clear();
+      load();
+    }, () => {});
+  }, [load, user?.uid]);
 
   const rows = useMemo(() => page.rows, [page.rows]);
   const clearFilters = () => setFilters(initialFilters);

@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState} from 'react';
-import {getRecords} from '../services/dataService';
+import {getRecords,subscribeRecords} from '../services/dataService';
 import {firebaseConfigured} from '../services/firebase';
 
 // Shared in-memory cache: pages show the last result at once and refresh in the background.
@@ -24,9 +24,13 @@ export function useRecords(name,user){
     catch(e){setS({data:cache.get(key)?.data||[],loading:false,error:cache.has(key)?'':e.message||'Unable to load records'})}
   },[key,name,user]);
   useEffect(()=>{
+    if(user&&firebaseConfigured){
+      const unsubscribe=subscribeRecords(name,data=>{cache.set(key,{data,at:Date.now()});setS({data,loading:false,error:''});listeners.forEach(f=>f(key))},error=>setS(current=>({...current,loading:false,error:current.data.length?'':error.message||'Unable to load records'})));
+      return()=>unsubscribe();
+    }
     const update=k=>{if(k===key)setS({data:cache.get(key).data,loading:false,error:''})};
     listeners.add(update);load(false);
     return()=>{listeners.delete(update)};
-  },[key,load]);
+  },[key,load,name,user]);
   return {...s,reload:load};
 }

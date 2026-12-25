@@ -343,7 +343,8 @@ test('avatar signature is scoped to the verified user ID', () => {
   const result = createAvatarSignature('verified-uid', env, 1700000000000);
   assert.equal(result.params.public_id, 'sentinelops/avatars/verified-uid');
   assert.equal(result.params.max_file_size, '5242880');
-  const payload = Object.keys(result.params).sort().map(key => `${key}=${result.params[key]}`).join('&');
+  const payload = Object.keys(result.params).filter(key => key !== 'max_file_size').sort().map(key => `${key}=${result.params[key]}`).join('&');
+  assert.equal(payload, 'allowed_formats=jpg,png,webp&invalidate=true&overwrite=true&public_id=sentinelops/avatars/verified-uid&timestamp=1700000000&transformation=c_fill,g_auto,w_512,h_512');
   assert.equal(result.signature, createHash('sha1').update(payload + env.CLOUDINARY_API_SECRET).digest('hex'));
 });
 

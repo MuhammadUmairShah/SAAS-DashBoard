@@ -18,7 +18,13 @@ export function createAvatarSignature(uid, env = process.env, now = Date.now()) 
     timestamp: String(Math.floor(now / 1000)),
     transformation: 'c_fill,g_auto,w_512,h_512',
   };
-  const toSign = Object.keys(params).sort().map(key => `${key}=${params[key]}`).join('&');
+  // Cloudinary treats max_file_size as an upload limit, not a signature parameter.
+  // Keep it in the upload request, but omit it from the canonical signed string.
+  const toSign = Object.keys(params)
+    .filter(key => key !== 'max_file_size')
+    .sort()
+    .map(key => `${key}=${params[key]}`)
+    .join('&');
   const signature = createHash('sha1').update(toSign + apiSecret).digest('hex');
   return { cloudName, apiKey, params, signature };
 }

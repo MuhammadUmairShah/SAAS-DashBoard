@@ -278,6 +278,7 @@ function Dashboard({ user, dark, toggleTheme }) {
                     user={user}
                     profile={profile}
                     onPhoto={url => setProfile(current => ({ ...current, photoURL: url }))}
+                    onProfile={next => setProfile(next)}
                     onSaved={settings => setAlertsOn(settings.notificationsEnabled !== false)}
                   />
                 )}

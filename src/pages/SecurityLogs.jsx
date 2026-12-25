@@ -7,7 +7,7 @@ import { db } from '../services/firebase';
 
 const severities = ['Critical', 'High', 'Medium', 'Low'];
 const statuses = ['Active', 'Investigating', 'Resolved'];
-const events = ['Login Attempt', 'Suspicious Activity', 'Malware Detection', 'Firewall Alert', 'Unauthorized Access', 'Network Anomaly', 'System Scan'];
+const events = ['Login Attempt', 'Suspicious Activity', 'Malware Detection', 'Firewall Alert', 'Unauthorized Access', 'Network Anomaly', 'System Scan', 'LOGIN_SUCCESS', 'LOGOUT', 'PROFILE_NAME_UPDATED', 'PROFILE_EMAIL_UPDATED', 'PROFILE_UPDATED'];
 const initialFilters = { severity: 'All', status: 'All', event: 'All', start: '', end: '' };
 const dateValue = value => value?.toDate ? value.toDate() : value ? new Date(value) : null;
 const display = value => {

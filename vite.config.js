@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 // Runs the api/ functions during `npm run dev`, as Vercel does after deployment.
-const API_ROUTES = ['security-logs', 'security-logs/ingest', 'security-logs/backfill', 'avatar-signature', 'user-role'];
+const API_ROUTES = ['security-logs', 'security-logs/ingest', 'security-logs/backfill', 'avatar-signature', 'user-role', 'register', 'admin-invitations', 'profile-email-sync', 'profile-event'];
 // Vite restarts in the same process after .env edits: remove the values injected last time.
 for (const key of globalThis.injectedEnv ?? []) delete process.env[key];
 globalThis.injectedEnv = new Set();

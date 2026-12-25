@@ -12,6 +12,11 @@ const eventTypes = new Set([
   'Unauthorized Access',
   'Network Anomaly',
   'System Scan',
+  'PROFILE_NAME_UPDATED',
+  'PROFILE_EMAIL_UPDATED',
+  'PROFILE_UPDATED',
+  'LOGIN_SUCCESS',
+  'LOGOUT',
 ]);
 const requestKeys = new Set(['search', 'pageSize', 'cursor', 'filters', 'startDate', 'endDate', 'tzOffset']);
 

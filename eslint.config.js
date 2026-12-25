@@ -19,6 +19,8 @@ export default [
         URL: 'readonly',
         HTMLElement: 'readonly',
         setTimeout: 'readonly',
+        fetch: 'readonly',
+        navigator: 'readonly',
       },
     },
     plugins: { 'react-hooks': reactHooks, 'react-refresh': reactRefresh },

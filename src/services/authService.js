@@ -1,7 +1,12 @@
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'firebase/auth';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { auth, db } from './firebase';
-export const register = async ({fullName,email,password}) => { const cred=await createUserWithEmailAndPassword(auth,email,password); await updateProfile(cred.user,{displayName:fullName}); try { await setDoc(doc(db,'users',cred.user.uid),{uid:cred.user.uid,fullName,email,role:'analyst',status:'active',createdAt:serverTimestamp(),updatedAt:serverTimestamp()}); } catch (e) { await cred.user.delete(); throw e; } return cred.user; };
-export const login = ({email,password}) => signInWithEmailAndPassword(auth,email,password);
-export const logout = () => signOut(auth);
+import { auth } from './firebase';
+const recordAuthEvent = async (user, eventType, operationId) => {
+  const response = await fetch('/api/profile-event', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` }, body: JSON.stringify({ eventType, operationId }) });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) { const error = new Error(data?.error?.message || 'Security event could not be recorded.'); error.code = data?.error?.code; throw error; }
+  return data;
+};
+export const register = async ({fullName,email,password,role,invitation}) => { const cred=await createUserWithEmailAndPassword(auth,email,password); await updateProfile(cred.user,{displayName:fullName}); try { const response=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${await cred.user.getIdToken()}`},body:JSON.stringify({fullName,email,role,invitation})}); const data=await response.json(); if(!response.ok) { const error=new Error(data?.error?.message||'Registration failed.'); error.code=data?.error?.code; throw error; } } catch(e) { await cred.user.delete(); throw e; } return cred.user; };
+export const login = async ({email,password}) => { const credential = await signInWithEmailAndPassword(auth,email,password); try { await recordAuthEvent(credential.user, 'LOGIN_SUCCESS', `login:${credential.user.metadata.lastSignInTime || credential.user.uid}`); } catch (error) { await signOut(auth); throw error; } return credential; };
+export const logout = async () => { const user = auth?.currentUser; if (!user) return; await recordAuthEvent(user, 'LOGOUT', `logout:${user.uid}:${user.metadata.lastSignInTime || ''}`); await signOut(auth); };
 export const resetPassword = email => sendPasswordResetEmail(auth,email);

@@ -45,6 +45,13 @@ export function createUserRoleApi({ authorize, setRole }) {
   });
 }
 
+export function createRegistrationApi({ register }) {
+  return createApiHandler({
+    name: 'registration', allowedRoles: [], authorize: async () => null,
+    execute: ({ body, request }) => register(body, request),
+  });
+}
+
 export function createSecurityLogIngestApi({ authorize, ingest }) {
   return createApiHandler({
     name: 'security-log-ingest',

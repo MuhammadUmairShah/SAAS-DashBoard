@@ -41,7 +41,7 @@ export default function Settings({dark,setTheme,user,profile,onPhoto,onSaved}){
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Full name"><Input value={profile?.fullName||user.displayName||''} readOnly /></Field>
             <Field label="Email address"><Input value={user.email||''} readOnly /></Field>
-            <Field label="Role"><Input value={profile?.role||'analyst'} readOnly /></Field>
+            <Field label="Role"><Input value={profile?.role||'unknown'} readOnly /></Field>
             <Field label="Timezone">
               <Select value={form.timezone} onChange={e=>set('timezone',e.target.value)}>
                 <option>Asia/Karachi (PKT)</option>

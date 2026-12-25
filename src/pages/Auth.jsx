@@ -15,7 +15,7 @@ const IconInput=({icon:Icon,...props})=>(
   </span>
 );
 
-export default function Auth({onUser}){
+export default function Auth(){
   const [mode,setMode]=useState('login');
   const [form,setForm]=useState({fullName:'',email:'',password:'',confirm:''});
   const [message,setMessage]=useState('');
@@ -36,7 +36,7 @@ export default function Auth({onUser}){
     try{
       setBusy(true);
       const u=mode==='login'?await login(form):await register(form);
-      onUser(u);
+      await u;
     }catch(x){setMessage(x.code?.replace('auth/','').replaceAll('-',' ')||x.message)}
     finally{setBusy(false)}
   };

@@ -64,7 +64,7 @@ export default function Header({ page, dark, toggleTheme, user, name, profile, g
             <div className="mb-1 border-b border-line p-2.5">
               <b className="block break-words">{name}</b>
               <small className="block break-all text-xs text-muted">{user.email}</small>
-              <small className="block text-xs capitalize text-muted">{profile?.role || 'analyst'}</small>
+              <small className="block text-xs capitalize text-muted">{profile?.role || 'unknown'}</small>
             </div>
             <button type="button" className={item} onClick={() => { setMenu(null); go('Settings'); }}>Profile settings</button>
             <button type="button" className={item} onClick={onLogout}>Log out</button>

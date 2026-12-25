@@ -30,7 +30,7 @@ export function Sidebar({ items, page, go, name, profile, onLogout }) {
         <Avatar name={name} photoURL={profile?.photoURL} />
         <span className="min-w-0 flex-1">
           <span className="block truncate">{name}</span>
-          <small className="block truncate text-xs capitalize text-white/60">{profile?.role || 'analyst'}</small>
+            <small className="block truncate text-xs capitalize text-white/60">{profile?.role || 'unknown'}</small>
         </span>
         <button type="button" aria-label="Log out" onClick={onLogout} className={`${focus} grid size-10 flex-none place-items-center rounded-lg hover:bg-white/10`}>
           <LogOut size={18} />

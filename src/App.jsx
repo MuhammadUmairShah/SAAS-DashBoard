@@ -73,6 +73,9 @@ function Dashboard({ user, dark, toggleTheme }) {
     Object.keys(PATHS).find(key => PATHS[key] === pathname) || 'Overview';
 
   const [profile, setProfile] = useState(null);
+  const [profileState, setProfileState] = useState('loading');
+  const [profileError, setProfileError] = useState('');
+  const [profileRetry, setProfileRetry] = useState(0);
   const [menu, setMenu] = useState(null);
   const mainRef = useRef(null);
   const [readIds, setReadIds] = useState([]);
@@ -86,7 +89,7 @@ function Dashboard({ user, dark, toggleTheme }) {
       60000
   );
 
-  const alerts = useRecords('alerts', user);
+  const alerts = useRecords('alerts', profileState === 'ready' ? user : null);
   const { reload: reloadAlerts } = alerts;
 
   useEffect(() => {
@@ -96,6 +99,9 @@ function Dashboard({ user, dark, toggleTheme }) {
   }, []);
 
   useEffect(() => {
+    setProfile(null);
+    setProfileState('loading');
+    setProfileError('');
     let live = true;
 
     loadSettings(user.uid)
@@ -163,12 +169,14 @@ function Dashboard({ user, dark, toggleTheme }) {
     let live = true;
 
     (async () => {
+      let resolvedProfile = null;
       for (let i = 0; i < 6 && live; i++) {
         const profileData = await getUserProfile(user.uid).catch(
           () => null
         );
 
         if (profileData) {
+          resolvedProfile = profileData;
           if (live) setProfile(profileData);
           break;
         }
@@ -187,7 +195,13 @@ function Dashboard({ user, dark, toggleTheme }) {
       }
 
       if (live) {
-        setReady(true);
+        if (resolvedProfile) {
+          setProfileState('ready');
+          setReady(true);
+        } else {
+          setProfileState('error');
+          setProfileError('Unable to load your account profile. Check your connection and try again.');
+        }
 
         if (
           Date.now() -
@@ -202,7 +216,7 @@ function Dashboard({ user, dark, toggleTheme }) {
     return () => {
       live = false;
     };
-  }, [user.uid, user.metadata, reloadAlerts]);
+  }, [user.uid, user.metadata, reloadAlerts, profileRetry]);
 
   const name =
     profile?.fullName ||
@@ -242,8 +256,13 @@ function Dashboard({ user, dark, toggleTheme }) {
             markAllRead={markAllRead}
           />
 
-          {!ready ? (
+          {profileState === 'loading' || !ready ? (
             <State text="Loading..." />
+          ) : profileState === 'error' ? (
+            <Card title="Profile unavailable.">
+              <p className="text-muted">{profileError}</p>
+              <Button className="mt-3" onClick={() => setProfileRetry(value => value + 1)}>Retry</Button>
+            </Card>
           ) : (
             <ErrorBoundary key={page}>
               <Suspense fallback={<State text="Loading..." />}>
@@ -316,6 +335,10 @@ function Root() {
     return <State text="Loading secure workspace..." />;
   }
 
+  if (user && !user.uid) {
+    return <State text="Your Firebase user session is missing a user ID. Sign in again." />;
+  }
+
   return user ? (
     <Dashboard
       user={user}
@@ -323,7 +346,7 @@ function Root() {
       toggleTheme={() => setDark(current => !current)}
     />
   ) : (
-    <Auth onUser={setUser} />
+    <Auth />
   );
 }
 

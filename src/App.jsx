@@ -34,6 +34,7 @@ import Header from './components/Header';
 import ScrollTop from './components/ScrollTop';
 import { Sidebar, BottomNav } from './components/Navigation';
 import { useRecords } from './hooks/useRecords';
+import { resolveUserProfile } from './services/profileSession';
 
 const Overview = lazy(() => import('./pages/Overview'));
 const SecurityLogs = lazy(() => import('./pages/SecurityLogs'));
@@ -171,7 +172,7 @@ function Dashboard({ user, dark, toggleTheme }) {
     (async () => {
       let resolvedProfile = null;
       for (let i = 0; i < 6 && live; i++) {
-        const profileData = await getUserProfile(user.uid).catch(
+        const profileData = await resolveUserProfile(user, getUserProfile).catch(
           () => null
         );
 
@@ -216,7 +217,7 @@ function Dashboard({ user, dark, toggleTheme }) {
     return () => {
       live = false;
     };
-  }, [user.uid, user.metadata, reloadAlerts, profileRetry]);
+  }, [user, reloadAlerts, profileRetry]);
 
   const name =
     profile?.fullName ||

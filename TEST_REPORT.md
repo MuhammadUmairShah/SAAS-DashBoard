@@ -26,7 +26,7 @@ Command executed:
 npm test
 ```
 
-Result: **Passed — 19/19 tests passed, 0 failed.**
+Result: **Passed — 22/22 tests passed, 0 failed.**
 
 The automated suite covers security-log input validation, search filtering, date ranges, cursor pagination, empty responses, API authorization, token refresh, API error mapping, search-token indexing, admin backfill confirmation, avatar signature scoping, CSV formula neutralization, date-time-zone validation, and Firebase Admin configuration matching.
 
@@ -221,4 +221,12 @@ The avatar signature endpoint and frontend were inspected together. The frontend
 
 The exact mismatch was `max_file_size`: it was present in the backend hash input, but Cloudinary’s canonical string excludes that upload-limit control parameter. The signer now retains `max_file_size=5242880` in the upload parameters while excluding only that key from the SHA-1 canonical string. Allowed formats remain `jpg,png,webp`; public ID, timestamp, transformation serialization, lexicographic ordering, and SHA-1 secret suffix are unchanged.
 
-Added a regression assertion for the exact canonical string and resulting signature. Latest verification: `npm test` **19/19 passed**, `npm run lint` **passed**, and `npm run build` **passed** with the existing large-chunk warning. No deployment was performed.
+Added a regression assertion for the exact canonical string and resulting signature. At the time of that fix, verification was `npm test` **19/19 passed**, `npm run lint` **passed**, and `npm run build` **passed** with the existing large-chunk warning. No deployment was performed.
+
+## 15. Authentication Session Initialization Fix
+
+The login form previously called a React `onUser` callback immediately after `signInWithEmailAndPassword`, while `onAuthStateChanged` was independently resolving the Firebase session. This allowed Dashboard to mount before the authoritative session/profile lifecycle completed. Dashboard profile loading also used an Analyst fallback while `users/{uid}` was still pending, explaining the transient incorrect profile.
+
+The fix makes `onAuthStateChanged` the sole session state source, blocks protected records/dashboard content until `users/{firebaseUser.uid}` resolves, resets profile state on UID changes, ignores stale async results after account switching/unmount, and provides a retry view for profile failures. API requests continue to obtain tokens from the current Firebase user, and roles remain sourced from Firestore/server authorization.
+
+Added `src/services/profileSession.js` and `tests/session.test.js` covering delayed initialization, missing UID, missing profiles, Admin/Analyst resolution, and delayed account-specific responses. Latest verification: `npm test` **22/22 passed**, `npm run lint` **passed with no errors**, and `npm run build` **passed** with the existing large-chunk warning.

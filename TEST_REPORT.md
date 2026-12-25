@@ -26,7 +26,7 @@ Command executed:
 npm test
 ```
 
-Result: **Passed — 18/18 tests passed, 0 failed.**
+Result: **Passed — 19/19 tests passed, 0 failed.**
 
 The automated suite covers security-log input validation, search filtering, date ranges, cursor pagination, empty responses, API authorization, token refresh, API error mapping, search-token indexing, admin backfill confirmation, avatar signature scoping, CSV formula neutralization, date-time-zone validation, and Firebase Admin configuration matching.
 
@@ -214,3 +214,11 @@ Added a regression test in `tests/config.test.js` that imports `firebase-admin/a
 - `npm.cmd run build`: **blocked**, because the interrupted install removed the local Vite executable.
 
 The compatibility fix is not claimed as production-verified. Before GitHub push and Vercel deployment, release from a clean workspace or after the locked native module is released, run `npm ci`, `npm ls jwks-rsa jose`, `npm test`, `npm run lint`, and `npm run build`, then exercise a deployed authenticated API route.
+
+## 14. Cloudinary Invalid Signature Fix
+
+The avatar signature endpoint and frontend were inspected together. The frontend forwards every `data.params` entry to Cloudinary and uses the server-returned `apiKey`, `signature`, and `cloudName`; the endpoint remains protected by Firebase ID-token verification and role/account authorization. `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` are read only in `server/avatarSignature.js` from server-side environment variables. The secret is never returned.
+
+The exact mismatch was `max_file_size`: it was present in the backend hash input, but Cloudinary’s canonical string excludes that upload-limit control parameter. The signer now retains `max_file_size=5242880` in the upload parameters while excluding only that key from the SHA-1 canonical string. Allowed formats remain `jpg,png,webp`; public ID, timestamp, transformation serialization, lexicographic ordering, and SHA-1 secret suffix are unchanged.
+
+Added a regression assertion for the exact canonical string and resulting signature. Latest verification: `npm test` **19/19 passed**, `npm run lint` **passed**, and `npm run build` **passed** with the existing large-chunk warning. No deployment was performed.

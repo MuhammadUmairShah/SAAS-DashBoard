@@ -4,6 +4,7 @@ dist
 .env.*
 !.env.example
 .vercel
-.firebase
 
+
+.firebase
 firebase-debug.log

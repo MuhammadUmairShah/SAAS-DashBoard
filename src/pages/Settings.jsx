@@ -16,9 +16,10 @@ const normalizeSettings=settings=>({
 
 export default function Settings({dark,setTheme,user,profile,onPhoto,onSaved}){
   const [form,setForm]=useState(initial),[saved,setSaved]=useState(initial),[busy,setBusy]=useState(true),[message,setMessage]=useState('');
-  useEffect(()=>{let live=true;loadSettings(user.uid).then(x=>{if(live){const v=normalizeSettings(x);setForm(v);setSaved(v)}}).catch(e=>live&&setMessage(e.message||'Unable to load settings.')).finally(()=>live&&setBusy(false));return()=>{live=false}},[user.uid]);
+  const uid=user?.uid||'';
+  useEffect(()=>{let live=true;loadSettings(uid).then(x=>{if(live){const v=normalizeSettings(x);setForm(v);setSaved(v)}}).catch(e=>live&&setMessage(e.message||'Unable to load settings.')).finally(()=>live&&setBusy(false));return()=>{live=false}},[uid]);
   const set=(k,v)=>setForm(x=>({...x,[k]:v}));
-  const save=async()=>{setBusy(true);setMessage('');try{await saveSettings(user.uid,form);setSaved(form);onSaved?.(form);setMessage('Settings saved successfully.')}catch(e){setMessage(e.message||'Unable to save settings.')}finally{setBusy(false)}};
+  const save=async()=>{setBusy(true);setMessage('');try{await saveSettings(uid,form);setSaved(form);onSaved?.(form);setMessage('Settings saved successfully.')}catch(e){setMessage(e.message||'Unable to save settings.')}finally{setBusy(false)}};
   const reset=()=>{setForm(saved);setMessage('Unsaved changes reset.')};
   const sendReset=async()=>{try{await resetPassword(user.email);setMessage('Password reset email sent.')}catch(e){setMessage(e.message||'Unable to send reset email.')}};
 

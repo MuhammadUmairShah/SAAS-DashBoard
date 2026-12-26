@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://saas-dashboard-6f3d5.web.app/sitemap.xml
